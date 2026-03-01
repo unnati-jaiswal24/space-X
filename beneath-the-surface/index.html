@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beneath the Surface</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+
+<body>
+    <!-- Full screen damage overlay -->
+    <div id="damage-overlay" class="damage-overlay"></div>
+
+    <!-- UI Container -->
+    <div id="ui-container">
+        <!-- HUD Overlay -->
+        <div id="hud" class="hidden">
+            <div class="hud-top">
+                <div class="bar-container health-container">
+                    <div class="bar-label">HP</div>
+                    <div id="health-bar" class="bar health-bar"></div>
+                </div>
+                <div class="score-container">
+                    SCORE: <span id="score">0</span>
+                </div>
+                <div class="bar-container shield-container">
+                    <div class="bar-label">SHD</div>
+                    <div id="shield-bar" class="bar shield-bar"></div>
+                </div>
+            </div>
+            <div class="hud-bottom">
+                <div class="bar-container boost-container">
+                    <div class="bar-label">ENRG</div>
+                    <div id="boost-bar" class="bar boost-bar"></div>
+                </div>
+                <div id="radar-container">
+                    <canvas id="radar-canvas"></canvas>
+                </div>
+                <div id="objective-container">
+                    <div id="objective-text">OBJECTIVE: Descend beneath the surface</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="main-menu" class="menu screen active">
+            <h1>BENEATH THE SURFACE</h1>
+            <p>Mystery, Combat, Exploration, and Survival</p>
+            <button id="btn-start">INITIATE DESCENT</button>
+            <div class="controls-info">
+                <p>W/A/S/D or Numpad 8/4/5/6 to Move</p>
+                <p>Q/E to Rotate | Shift to Boost | Space or Left Click to Shoot</p>
+            </div>
+        </div>
+
+        <!-- Pause Menu -->
+        <div id="pause-menu" class="menu screen hidden">
+            <h2>SYSTEM PAUSED</h2>
+            <button id="btn-resume">RESUME</button>
+            <button id="btn-menu">ABORT MISSION</button>
+        </div>
+
+        <!-- Game Over Menu -->
+        <div id="game-over-menu" class="menu screen hidden">
+            <h2 class="critical">CRITICAL FAILURE</h2>
+            <p>Ship destroyed. Signal lost.</p>
+            <p>Final Score: <span id="final-score">0</span></p>
+            <button id="btn-restart">RESTART SIMULATION</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/audio.js"></script>
+    <script src="js/controls.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/combat.js"></script>
+    <script src="js/enemies.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,322 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap');
+
+:root {
+    --neon-blue: #00f3ff;
+    --deep-purple: #8a2be2;
+    --toxic-green: #39ff14;
+    --dark-red: #ff003c;
+    --bg-dark: #000000;
+    --ui-bg: rgba(5, 5, 10, 0.7);
+    --ui-border: rgba(0, 243, 255, 0.3);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body,
+html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--neon-blue);
+}
+
+canvas {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+#ui-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none;
+    /* Let clicks pass through to canvas by default */
+}
+
+/* Specific UI elements that need pointer events */
+.menu,
+button {
+    pointer-events: auto;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* HUD Styling */
+#hud {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+}
+
+.hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.hud-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.bar-container {
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    padding: 8px 15px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+    backdrop-filter: blur(4px);
+    width: 250px;
+}
+
+.bar-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    width: 40px;
+}
+
+.health-container {
+    border-color: rgba(57, 255, 20, 0.4);
+    color: var(--toxic-green);
+}
+
+.shield-container {
+    border-color: rgba(0, 243, 255, 0.4);
+    color: var(--neon-blue);
+}
+
+.boost-container {
+    border-color: rgba(138, 43, 226, 0.4);
+    color: var(--deep-purple);
+}
+
+.bar {
+    height: 12px;
+    width: 100%;
+    background-color: #222;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+}
+
+.bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    transform-origin: left;
+    transition: transform 0.2s ease-out;
+}
+
+/* Bar fills will be controlled via JavaScript inline styles like transform: scaleX(0.5) */
+.health-bar::after {
+    background-color: var(--toxic-green);
+    box-shadow: 0 0 8px var(--toxic-green);
+}
+
+.shield-bar::after {
+    background-color: var(--neon-blue);
+    box-shadow: 0 0 8px var(--neon-blue);
+}
+
+.boost-bar::after {
+    background-color: var(--deep-purple);
+    box-shadow: 0 0 8px var(--deep-purple);
+}
+
+.score-container {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px;
+    font-weight: bold;
+    text-shadow: 0 0 10px var(--neon-blue);
+    background: var(--ui-bg);
+    padding: 10px 20px;
+    border: 1px solid var(--ui-border);
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+}
+
+#objective-container {
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 18px;
+    letter-spacing: 1px;
+    backdrop-filter: blur(4px);
+    border-left: 4px solid var(--neon-blue);
+}
+
+#radar-container {
+    width: 150px;
+    height: 150px;
+    background: var(--ui-bg);
+    border: 2px solid var(--ui-border);
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+}
+
+#radar-canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* Menus */
+.screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(5, 5, 12, 0.85);
+    border: 1px solid var(--ui-border);
+    padding: 40px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+    backdrop-filter: blur(10px);
+    min-width: 400px;
+    transition: opacity 0.3s ease;
+}
+
+.screen.active {
+    display: block;
+}
+
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 42px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    text-shadow: 0 0 15px var(--neon-blue);
+}
+
+h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 32px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.critical {
+    color: var(--dark-red);
+    text-shadow: 0 0 15px var(--dark-red);
+}
+
+.screen p {
+    font-size: 18px;
+    margin-bottom: 30px;
+    color: #aaa;
+}
+
+button {
+    background: transparent;
+    color: var(--neon-blue);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 15px 30px;
+    border: 2px solid var(--neon-blue);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 10px;
+    width: 80%;
+}
+
+button:hover {
+    background: var(--neon-blue);
+    color: var(--bg-dark);
+    box-shadow: 0 0 20px var(--neon-blue);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+.controls-info {
+    margin-top: 30px;
+    font-size: 14px;
+    color: #666;
+}
+
+.controls-info p {
+    margin-bottom: 5px;
+}
+
+/* Animations */
+@keyframes pulse {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.damage-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, transparent 50%, rgba(255, 0, 60, 0.3) 100%);
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.damage-active {
+    opacity: 1;
+    animation: flash 0.3s ease;
+}
+
+@keyframes flash {
+    0% {
+        background: rgba(255, 0, 60, 0.4);
+    }
+
+    100% {
+        background: radial-gradient(circle, transparent 50%, rgba(255, 0, 60, 0.3) 100%);
+    }
+}
